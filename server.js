@@ -19,7 +19,7 @@ function loadData() {
   } catch (e) {}
   return {
     tasks: [],
-    categories: ['Allgemein', 'Frontend', 'Backend', 'Design'],
+    categories: ['Morgenroutine', 'Tagesroutine', 'Mittagsroutine', 'Sonderaufgaben'],
     days: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
     users: {}
   };

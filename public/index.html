@@ -11,7 +11,7 @@
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--s1);color:var(--txt);min-height:100vh}
 
 #login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:2rem}
-.login-card{background:var(--w);border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:420px;border:1px solid var(--brd);box-shadow:0 8px 32px rgba(0,0,0,0.08);text-align:center}
+.login-card{background:var(--w);border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:420px;border:1px solid var(--brd);box-shadow:0 8px 32px rgba(0,0,0,.08);text-align:center}
 .login-card .logo{font-size:48px;margin-bottom:12px}
 .login-card h1{font-size:24px;font-weight:700;margin-bottom:6px;color:var(--c1)}
 .login-card p{font-size:14px;color:var(--txt2);margin-bottom:24px}
@@ -57,38 +57,39 @@ input[type=text]:focus{border-color:var(--acc)}
 .btn-add{padding:8px 18px;background:var(--c1);color:white;border:none;border-radius:8px;font-size:13px;font-family:inherit;cursor:pointer;font-weight:600;height:34px;white-space:nowrap}
 .btn-add:hover{opacity:.85}
 
-/* Alle-Tage Banner */
-.all-days-section{background:#f5f3ff;border:1px solid #ddd6fe;border-radius:var(--rad);margin-bottom:16px;overflow:hidden}
-.all-days-header{padding:8px 14px;background:#ede9fe;display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#5b21b6;text-transform:uppercase;letter-spacing:.5px}
-.all-days-body{padding:8px 14px 12px}
-
-.day-divider{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt2);padding:8px 0 4px;border-bottom:1px solid var(--brd);margin-bottom:8px;margin-top:16px;display:flex;align-items:center;gap:6px}
-.cat-section{margin-bottom:14px}
-.cat-header{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.cat-title{font-size:13px;font-weight:600;color:var(--txt)}
+/* SPALTEN LAYOUT */
+.day-block{margin-bottom:24px}
+.day-block-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--txt2);padding:6px 0;margin-bottom:10px;display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--brd)}
+.columns-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
+@media(max-width:1100px){.columns-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.columns-grid{grid-template-columns:1fr}}
+.cat-column{background:var(--w);border-radius:var(--rad);border:1px solid var(--brd);overflow:hidden;display:flex;flex-direction:column}
+.cat-column-header{padding:10px 12px;background:var(--s1);border-bottom:1px solid var(--brd);display:flex;align-items:center;gap:8px}
+.cat-column-title{font-size:13px;font-weight:700;color:var(--txt);flex:1}
 .cat-badge{font-size:11px;background:var(--s2);color:var(--txt2);padding:2px 8px;border-radius:10px}
-.task-list{display:flex;flex-direction:column;gap:5px}
+.cat-column-body{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:50px}
+.cat-column-empty{font-size:12px;color:var(--txt2);text-align:center;padding:14px 4px;opacity:.6}
 
-.task-card{background:var(--w);border-radius:var(--rad);border:1px solid var(--brd);padding:10px 12px;display:flex;align-items:flex-start;gap:10px;transition:border-color .15s}
+.task-card{background:var(--w);border-radius:8px;border:1px solid var(--brd);padding:9px 10px;display:flex;align-items:flex-start;gap:8px;transition:border-color .15s}
 .task-card:hover{border-color:#c4b5fd}
 .task-card.done{opacity:.5}
 .task-card.done .task-title{text-decoration:line-through;color:var(--txt2)}
-.task-card.alldays-card{background:#faf8ff}
-.task-color-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:20px}
-.task-check{width:20px;height:20px;border-radius:5px;border:2px solid var(--brd);cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.task-card.alldays-card{background:#faf8ff;border-color:#e0d6ff}
+.task-color-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:18px}
+.task-check{width:19px;height:19px;border-radius:5px;border:2px solid var(--brd);cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .task-check.checked{background:#22c55e;border-color:#22c55e}
-.task-check.checked::after{content:'✓';color:white;font-size:12px;font-weight:700}
+.task-check.checked::after{content:'✓';color:white;font-size:11px;font-weight:700}
 .task-body{flex:1;min-width:0}
-.task-title{font-size:14px;color:var(--txt);word-break:break-word;line-height:1.4}
-.task-meta{display:flex;gap:6px;margin-top:4px;flex-wrap:wrap;align-items:center}
-.task-meta-chip{font-size:11px;color:var(--txt2);display:flex;align-items:center;gap:3px;background:var(--s1);padding:2px 7px;border-radius:8px}
+.task-title{font-size:13px;color:var(--txt);word-break:break-word;line-height:1.35}
+.task-meta{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;align-items:center}
+.task-meta-chip{font-size:10px;color:var(--txt2);display:flex;align-items:center;gap:3px;background:var(--s1);padding:2px 6px;border-radius:7px;white-space:nowrap}
 .chip-alldays{background:#ede9fe;color:#5b21b6}
 .prio-high{background:#fef2f2;color:#b91c1c}
 .prio-low{background:#f0fdf4;color:#15803d}
-.task-actions{display:flex;gap:4px;flex-shrink:0}
-.task-btn{width:28px;height:28px;border-radius:7px;border:1px solid var(--brd);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:14px;transition:background .15s;color:var(--txt2)}
+.task-actions{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
+.task-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--brd);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background .15s;color:var(--txt2)}
 .task-btn:hover{background:var(--s2)}
-.task-btn.take-btn{font-size:11px;font-weight:600;padding:0 6px;width:auto}
+.task-btn.take-btn{font-size:10px;font-weight:600;padding:0 5px;width:auto;height:24px}
 .task-btn.taken{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
 .task-btn.del-btn:hover{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
 
@@ -96,8 +97,11 @@ input[type=text]:focus{border-color:var(--acc)}
 .done-toggle{display:flex;align-items:center;gap:8px;cursor:pointer;font-size:12px;color:var(--txt2);padding:8px 0;user-select:none;border-top:1px solid var(--brd)}
 .done-toggle i.ti-chevron-right{transition:transform .2s;font-size:14px}
 .done-toggle.open i.ti-chevron-right{transform:rotate(90deg)}
-#done-list{display:none;flex-direction:column;gap:5px;margin-top:8px}
-#done-list.open{display:flex}
+#done-list{display:none;margin-top:8px}
+#done-list.open{display:block}
+.done-columns-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:1100px){.done-columns-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.done-columns-grid{grid-template-columns:1fr}}
 
 .empty-state{text-align:center;padding:3rem 1rem;color:var(--txt2)}
 .empty-state i{font-size:40px;display:block;margin-bottom:10px;opacity:.3}
@@ -174,7 +178,7 @@ input[type=text]:focus{border-color:var(--acc)}
           <label>Aufgabe</label>
           <input type="text" id="new-title" placeholder="Task eingeben..." onkeydown="if(event.key==='Enter')addTask()" />
         </div>
-        <div class="form-group" style="flex:1;min-width:110px">
+        <div class="form-group" style="flex:1;min-width:130px">
           <label>Kategorie</label>
           <select id="new-cat"></select>
         </div>
@@ -227,7 +231,7 @@ input[type=text]:focus{border-color:var(--acc)}
 const COLORS=['#e94560','#6c63ff','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#06b6d4','#f97316','#14b8a6','#84cc16','#a855f7','#f43f5e','#0ea5e9','#22c55e','#d946ef'];
 const ALL_DAYS_VALUE = '__alldays__';
 
-let state={tasks:[],categories:['Allgemein','Frontend','Backend','Design'],days:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],users:{}};
+let state={tasks:[],categories:['Morgenroutine','Tagesroutine','Mittagsroutine','Sonderaufgaben'],days:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],users:{}};
 let currentUser=null, currentDay=null, doneOpen=false, ws=null, wsReconnectTimer=null, heartbeatTimer=null;
 
 function $(id){return document.getElementById(id)}
@@ -308,13 +312,11 @@ function setCurrentDay(){
 }
 function renderDayTabs(){
   const c=$('day-tabs'); c.innerHTML='';
-  // "Alle Tage" Tab
   const allBtn=document.createElement('button');
   allBtn.className='tab-btn all-days'+(currentDay===ALL_DAYS_VALUE?' active':'');
-  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage';
+  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage (Übersicht)';
   allBtn.onclick=()=>{currentDay=ALL_DAYS_VALUE;renderDayTabs();render()};
   c.appendChild(allBtn);
-  // Einzelne Tage
   state.days.forEach(d=>{
     const b=document.createElement('button');
     b.className='tab-btn'+(currentDay===d?' active':'');
@@ -328,7 +330,6 @@ function renderDropdowns(){
   if(cs) cs.innerHTML=state.categories.map(c=>`<option value="${c}">${c}</option>`).join('');
   const ds=$('new-day');
   if(ds){
-    // Erste Option: "Alle Tage"
     const opts=`<option value="${ALL_DAYS_VALUE}">📌 Alle Tage</option>`
       +state.days.map(d=>`<option value="${d}"${d===currentDay&&currentDay!==ALL_DAYS_VALUE?' selected':''}>${d}</option>`).join('');
     ds.innerHTML=opts;
@@ -336,107 +337,101 @@ function renderDropdowns(){
 }
 
 // ---- RENDER ----
+// Kernidee: pro Tag gibt es GENAU EINE Spalte je Kategorie.
+// Diese Spalte enthält die tagesspezifischen Tasks UND die "Alle Tage"-Tasks gemischt (keine Dopplung der Kategorie).
+function tasksForDay(day){
+  // alle aktiven Tasks die zu diesem Tag gehören: entweder day===day ODER day===ALL_DAYS_VALUE
+  return state.tasks.filter(t=>!t.done && (t.day===day || t.day===ALL_DAYS_VALUE));
+}
+
+function renderDayColumns(day, tasks){
+  let html=`<div class="columns-grid">`;
+  state.categories.forEach(cat=>{
+    const catTasks=tasks.filter(t=>t.category===cat);
+    html+=`<div class="cat-column">
+      <div class="cat-column-header">
+        <span class="cat-column-title">${esc(cat)}</span>
+        <span class="cat-badge">${catTasks.length}</span>
+      </div>
+      <div class="cat-column-body">
+        ${catTasks.length ? catTasks.map(t=>taskHTML(t,false)).join('') : '<div class="cat-column-empty">Keine Tasks</div>'}
+      </div>
+    </div>`;
+  });
+  // Sonstige Kategorien (falls Task einer gelöschten Kategorie zugeordnet war)
+  const uncategorized=tasks.filter(t=>!state.categories.includes(t.category));
+  if(uncategorized.length){
+    html+=`<div class="cat-column">
+      <div class="cat-column-header"><span class="cat-column-title">Sonstige</span><span class="cat-badge">${uncategorized.length}</span></div>
+      <div class="cat-column-body">${uncategorized.map(t=>taskHTML(t,false)).join('')}</div>
+    </div>`;
+  }
+  html+=`</div>`;
+  return html;
+}
+
 function render(){
   renderOnlineUsers();
   renderDropdowns();
-
   const board=$('task-board');
-
-  // "Alle Tage" Tasks — immer anzeigen
-  const allDaysTasks=state.tasks.filter(t=>!t.done && t.day===ALL_DAYS_VALUE);
-
-  // Tagesspezifische Tasks
-  let dayTasks=[];
-  if(currentDay===ALL_DAYS_VALUE){
-    dayTasks=state.tasks.filter(t=>!t.done && t.day!==ALL_DAYS_VALUE);
-  } else {
-    dayTasks=state.tasks.filter(t=>!t.done && t.day===currentDay);
-  }
-
   let html='';
 
-  // "Alle Tage" Block — immer oben
-  if(allDaysTasks.length>0){
-    html+=`<div class="all-days-section">
-      <div class="all-days-header"><i class="ti ti-pin" style="font-size:13px"></i>Alle Tage — immer sichtbar (${allDaysTasks.length})</div>
-      <div class="all-days-body">${renderTasksByCategory(allDaysTasks, true)}</div>
-    </div>`;
-  }
-
-  // Tagesspezifische Tasks
   if(currentDay===ALL_DAYS_VALUE){
-    // Alle Tage-Ansicht: gruppiert nach Tag
-    const daysWithTasks=state.days.filter(d=>dayTasks.some(t=>t.day===d));
-    if(daysWithTasks.length>0){
-      daysWithTasks.forEach(day=>{
-        const tasks=dayTasks.filter(t=>t.day===day);
-        if(!tasks.length) return;
-        html+=`<div class="day-divider"><i class="ti ti-calendar" style="font-size:12px"></i>${day}</div>`;
-        html+=renderTasksByCategory(tasks, false);
-      });
-    } else if(allDaysTasks.length===0){
-      html=`<div class="empty-state"><i class="ti ti-checkbox"></i>Keine Tasks — füge oben einen hinzu!</div>`;
-    }
+    // Übersicht: jeden Tag als eigener Block mit 4 Spalten
+    state.days.forEach(day=>{
+      const tasks=tasksForDay(day);
+      html+=`<div class="day-block">
+        <div class="day-block-title"><i class="ti ti-calendar" style="font-size:12px"></i>${day}</div>
+        ${renderDayColumns(day, tasks)}
+      </div>`;
+    });
   } else {
-    // Einzelner Tag
-    if(dayTasks.length===0 && allDaysTasks.length===0){
-      html+=`<div class="empty-state"><i class="ti ti-checkbox"></i>Keine Tasks für ${currentDay} — füge oben einen hinzu!</div>`;
-    } else if(dayTasks.length>0){
-      html+=renderTasksByCategory(dayTasks, false);
-    }
+    const tasks=tasksForDay(currentDay);
+    html=renderDayColumns(currentDay, tasks);
   }
 
   board.innerHTML=html;
 
-  // Erledigte
+  // Erledigte Tasks
   const doneTasks = currentDay===ALL_DAYS_VALUE
     ? state.tasks.filter(t=>t.done)
     : state.tasks.filter(t=>t.done && (t.day===currentDay||t.day===ALL_DAYS_VALUE));
   $('done-label').textContent=`Erledigte Tasks (${doneTasks.length})`;
-  $('done-list').innerHTML=doneTasks.length
-    ? doneTasks.map(t=>taskHTML(t,true)).join('')
-    : `<div class="empty-state" style="padding:1rem"><i class="ti ti-check"></i>Noch keine erledigten Tasks</div>`;
+
+  if(doneTasks.length){
+    let doneHtml=`<div class="done-columns-grid">`;
+    state.categories.forEach(cat=>{
+      const catDone=doneTasks.filter(t=>t.category===cat);
+      if(!catDone.length) return;
+      doneHtml+=`<div class="cat-column">
+        <div class="cat-column-header"><span class="cat-column-title">${esc(cat)}</span><span class="cat-badge">${catDone.length}</span></div>
+        <div class="cat-column-body">${catDone.map(t=>taskHTML(t,true)).join('')}</div>
+      </div>`;
+    });
+    doneHtml+=`</div>`;
+    $('done-list').innerHTML=doneHtml;
+  } else {
+    $('done-list').innerHTML=`<div class="empty-state" style="padding:1rem"><i class="ti ti-check"></i>Noch keine erledigten Tasks</div>`;
+  }
   if(doneOpen){$('done-list').classList.add('open');$('done-toggle').classList.add('open');}
 }
 
-function renderTasksByCategory(tasks, isAllDays){
-  let html='';
-  state.categories.forEach(cat=>{
-    const catTasks=tasks.filter(t=>t.category===cat);
-    if(!catTasks.length) return;
-    html+=`<div class="cat-section">
-      <div class="cat-header"><span class="cat-title">${cat}</span><span class="cat-badge">${catTasks.length}</span></div>
-      <div class="task-list">${catTasks.map(t=>taskHTML(t,false,isAllDays)).join('')}</div>
-    </div>`;
-  });
-  // Tasks in nicht-existenter Kategorie auffangen
-  const uncategorized=tasks.filter(t=>!state.categories.includes(t.category));
-  if(uncategorized.length){
-    html+=`<div class="cat-section">
-      <div class="cat-header"><span class="cat-title">Sonstige</span><span class="cat-badge">${uncategorized.length}</span></div>
-      <div class="task-list">${uncategorized.map(t=>taskHTML(t,false,isAllDays)).join('')}</div>
-    </div>`;
-  }
-  return html;
-}
-
-function taskHTML(t, isDone=false, isAllDays=false){
-  const prioChip=t.priority==='high'?`<span class="task-meta-chip prio-high"><i class="ti ti-flame" style="font-size:10px"></i>Hoch</span>`:
-                 t.priority==='low'?`<span class="task-meta-chip prio-low"><i class="ti ti-leaf" style="font-size:10px"></i>Niedrig</span>`:'';
-  const ownerChip=t.owner?`<span class="task-meta-chip" style="background:#ede9fe;color:#5b21b6"><span style="width:10px;height:10px;border-radius:50%;background:${t.ownerColor||'#999'};display:inline-block;margin-right:2px"></span>${t.owner}</span>`:'';
-  const addedChip=t.addedBy?`<span class="task-meta-chip"><i class="ti ti-plus" style="font-size:10px"></i>${t.addedBy}</span>`:'';
-  const doneChip=t.completedBy?`<span class="task-meta-chip" style="background:#f0fdf4;color:#15803d"><i class="ti ti-check" style="font-size:10px"></i>${t.completedBy}</span>`:'';
-  const alldaysChip=t.day===ALL_DAYS_VALUE&&!isAllDays?`<span class="task-meta-chip chip-alldays"><i class="ti ti-pin" style="font-size:10px"></i>Alle Tage</span>`:'';
+function taskHTML(t, isDone=false){
+  const prioChip=t.priority==='high'?`<span class="task-meta-chip prio-high"><i class="ti ti-flame" style="font-size:9px"></i>Hoch</span>`:
+                 t.priority==='low'?`<span class="task-meta-chip prio-low"><i class="ti ti-leaf" style="font-size:9px"></i>Niedrig</span>`:'';
+  const ownerChip=t.owner?`<span class="task-meta-chip" style="background:#ede9fe;color:#5b21b6"><span style="width:9px;height:9px;border-radius:50%;background:${t.ownerColor||'#999'};display:inline-block"></span>${esc(t.owner)}</span>`:'';
+  const doneChip=t.completedBy?`<span class="task-meta-chip" style="background:#f0fdf4;color:#15803d"><i class="ti ti-check" style="font-size:9px"></i>${esc(t.completedBy)}</span>`:'';
+  const alldaysChip=t.day===ALL_DAYS_VALUE?`<span class="task-meta-chip chip-alldays"><i class="ti ti-pin" style="font-size:9px"></i>Alle Tage</span>`:'';
   const isMyTask=t.owner===currentUser.name;
   return `<div class="task-card${t.done?' done':''}${t.day===ALL_DAYS_VALUE?' alldays-card':''}">
     <div class="task-color-bar" style="background:${t.creatorColor||'#ccc'}"></div>
     <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.id}')"></div>
     <div class="task-body">
       <div class="task-title">${esc(t.title)}</div>
-      <div class="task-meta">${prioChip}${ownerChip}${addedChip}${doneChip}${alldaysChip}</div>
+      <div class="task-meta">${prioChip}${ownerChip}${doneChip}${alldaysChip}</div>
     </div>
     <div class="task-actions">
-      ${!isDone?`<button class="task-btn take-btn${isMyTask?' taken':''}" onclick="assignTask('${t.id}')">${isMyTask?'✓ Ich':'Ich'}</button>`:''}
+      ${!isDone?`<button class="task-btn take-btn${isMyTask?' taken':''}" onclick="assignTask('${t.id}')">${isMyTask?'✓':'Ich'}</button>`:''}
       ${isDone?`<button class="task-btn" onclick="restoreTask('${t.id}')" title="Zurückholen"><i class="ti ti-arrow-back-up"></i></button>`:''}
       <button class="task-btn del-btn" onclick="deleteTask('${t.id}')" title="Löschen"><i class="ti ti-trash"></i></button>
     </div>
@@ -494,7 +489,7 @@ function openCatModal(){renderCatModal();$('cat-modal').classList.add('open')}
 function closeCatModal(){$('cat-modal').classList.remove('open');renderDropdowns();render()}
 function renderCatModal(){
   $('cat-list-edit').innerHTML=state.categories.map((c,i)=>`
-    <div class="cat-item"><span>${c}</span>
+    <div class="cat-item"><span>${esc(c)}</span>
       ${state.categories.length>1?`<button class="task-btn del-btn" onclick="deleteCat(${i})"><i class="ti ti-trash"></i></button>`:''}
     </div>`).join('');
 }
@@ -514,7 +509,7 @@ function deleteCat(i){
 function renderOnlineUsers(){
   const now=Date.now();
   const recent=Object.entries(state.users||{}).filter(([n,u])=>now-(u.lastSeen||0)<30000);
-  $('online-users').innerHTML=recent.map(([n,u])=>`<div class="user-dot" style="background:${u.color}" title="${n}">${n[0].toUpperCase()}</div>`).join('');
+  $('online-users').innerHTML=recent.map(([n,u])=>`<div class="user-dot" style="background:${u.color}" title="${esc(n)}">${n[0].toUpperCase()}</div>`).join('');
 }
 
 function showToast(msg){
