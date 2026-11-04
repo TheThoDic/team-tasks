@@ -85,7 +85,7 @@ input[type=text]:focus{border-color:var(--acc)}
 .task-color-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:18px}
 .task-check{width:19px;height:19px;border-radius:5px;border:2px solid var(--brd);cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .task-check.checked{background:#22c55e;border-color:#22c55e}
-.task-check.checked::after{content:'âœ“';color:white;font-size:11px;font-weight:700}
+.task-check.checked::after{content:'\2713 ';color:white;font-size:11px;font-weight:700}
 .task-body{flex:1;min-width:0}
 .task-title{font-size:13px;color:var(--txt);word-break:break-word;line-height:1.35}
 .task-meta{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;align-items:center}
@@ -158,9 +158,9 @@ input[type=text]:focus{border-color:var(--acc)}
 
 <div id="login-screen">
   <div class="login-card">
-    <div class="logo">ðŸ—‚</div>
+    <div class="logo">&#x1F5C2;</div>
     <h1>Team Tasks</h1>
-    <p>Gib deinen Namen ein und wÃ¤hle eine Farbe, um loszulegen.</p>
+    <p>Gib deinen Namen ein und w&#xE4;hle eine Farbe, um loszulegen.</p>
     <input type="text" id="login-name" placeholder="Dein Name (z.B. Anna)" maxlength="20" onkeydown="if(event.key==='Enter')doLogin()" />
     <p style="font-size:12px;color:var(--txt2);margin:14px 0 4px;text-align:left">Deine Farbe:</p>
     <div class="color-picker-grid" id="color-grid"></div>
@@ -171,7 +171,7 @@ input[type=text]:focus{border-color:var(--acc)}
 <div id="app">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px">
-      <span style="font-size:20px">ðŸ—‚</span>
+      <span style="font-size:20px">&#x1F5C2;</span>
       <div>
         <div style="font-size:15px;font-weight:600">Team Tasks</div>
         <div class="sync-status"><span class="sync-dot" id="sync-dot"></span><span id="sync-text">verbinde...</span></div>
@@ -187,7 +187,7 @@ input[type=text]:focus{border-color:var(--acc)}
   <div class="toolbar">
     <div id="day-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <div class="toolbar-right">
-      <button class="btn-sm btn-green" onclick="resetAllTasks()"><i class="ti ti-refresh"></i> Alle zurÃ¼cksetzen</button>
+      <button class="btn-sm btn-green" onclick="resetAllTasks()"><i class="ti ti-refresh"></i> Alle zur&#xFC;cksetzen</button>
       <button class="btn-sm" onclick="openCatModal()"><i class="ti ti-tag"></i> Kategorien</button>
     </div>
   </div>
@@ -208,7 +208,7 @@ input[type=text]:focus{border-color:var(--acc)}
           <select id="new-day"></select>
         </div>
         <div class="form-group" style="min-width:90px">
-          <label>PrioritÃ¤t</label>
+          <label>Priorit&#xE4;t</label>
           <select id="new-prio">
             <option value="normal">Normal</option>
             <option value="high">Hoch</option>
@@ -217,7 +217,7 @@ input[type=text]:focus{border-color:var(--acc)}
         </div>
         <div class="form-group">
           <label>&nbsp;</label>
-          <button class="btn-add" onclick="addTask()"><i class="ti ti-plus"></i> HinzufÃ¼gen</button>
+          <button class="btn-add" onclick="addTask()"><i class="ti ti-plus"></i> Hinzuf&#xFC;gen</button>
         </div>
       </div>
     </div>
@@ -249,7 +249,7 @@ input[type=text]:focus{border-color:var(--acc)}
       <select id="edit-day"></select>
     </div>
     <div class="modal-field">
-      <label>PrioritÃ¤t</label>
+      <label>Priorit&#xE4;t</label>
       <select id="edit-prio">
         <option value="normal">Normal</option>
         <option value="high">Hoch</option>
@@ -272,7 +272,7 @@ input[type=text]:focus{border-color:var(--acc)}
       <input type="text" id="new-cat-name" placeholder="Neue Kategorie..." onkeydown="if(event.key==='Enter')addCat()" />
       <button class="btn-add" onclick="addCat()">+ Add</button>
     </div>
-    <button class="modal-close" onclick="closeCatModal()">SchlieÃŸen</button>
+    <button class="modal-close" onclick="closeCatModal()">Schlie&#xDF;en</button>
   </div>
 </div>
 
@@ -319,7 +319,7 @@ function setSyncStatus(s){
   const dot=$('sync-dot'),txt=$('sync-text');
   dot.className='sync-dot';
   if(s==='ok')txt.textContent='verbunden';
-  else{dot.classList.add('offline');txt.textContent='getrennt â€” verbinde...';}
+  else{dot.classList.add('offline');txt.textContent='getrennt \u2014 verbinde...';}
 }
 
 // ---- LOGIN ----
@@ -365,7 +365,7 @@ function renderDayTabs(){
   const c=$('day-tabs');c.innerHTML='';
   const allBtn=document.createElement('button');
   allBtn.className='tab-btn all-days'+(currentDay===ALL_DAYS_VALUE?' active':'');
-  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage (Ãœbersicht)';
+  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage (\u00dcbersicht)';
   allBtn.onclick=()=>{currentDay=ALL_DAYS_VALUE;renderDayTabs();render()};
   c.appendChild(allBtn);
   state.days.forEach(d=>{
@@ -387,7 +387,7 @@ function renderDropdowns(){
   const firstBuild=!$('new-day').options.length;
 
   const catOpts=state.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  const dayOpts=`<option value="${ALL_DAYS_VALUE}">ðŸ“Œ Alle Tage</option>`
+  const dayOpts=`<option value="${ALL_DAYS_VALUE}">\ud83d\udccc Alle Tage</option>`
     +state.days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
 
   ['new-cat','edit-cat'].forEach(id=>{$(id).innerHTML=catOpts});
@@ -399,7 +399,7 @@ function renderDropdowns(){
     const v=keep[id];
     if(v&&[...el.options].some(o=>o.value===v))el.value=v;
   });
-  // Beim allerersten Aufbau: aktuellen Tag vorauswÃ¤hlen
+  // Beim allerersten Aufbau: aktuellen Tag vorausw\u00e4hlen
   if(firstBuild&&currentDay&&currentDay!==ALL_DAYS_VALUE){
     const nd=$('new-day');
     if([...nd.options].some(o=>o.value===currentDay))nd.value=currentDay;
@@ -484,8 +484,8 @@ function taskHTML(t,isDone=false){
     <div class="task-actions">
       ${!isDone?`<button class="task-btn${t.owner?' taken':''}" onclick="openAssignMenu(event,'${t.id}')" title="Zuweisen"><i class="ti ti-user-plus"></i></button>`:''}
       <button class="task-btn edit-btn" onclick="openEditModal('${t.id}')" title="Bearbeiten"><i class="ti ti-pencil"></i></button>
-      ${isDone?`<button class="task-btn" onclick="restoreTask('${t.id}')" title="ZurÃ¼ckholen"><i class="ti ti-arrow-back-up"></i></button>`:''}
-      <button class="task-btn del-btn" onclick="deleteTask('${t.id}')" title="LÃ¶schen"><i class="ti ti-trash"></i></button>
+      ${isDone?`<button class="task-btn" onclick="restoreTask('${t.id}')" title="Zur\u00fcckholen"><i class="ti ti-arrow-back-up"></i></button>`:''}
+      <button class="task-btn del-btn" onclick="deleteTask('${t.id}')" title="L\u00f6schen"><i class="ti ti-trash"></i></button>
     </div>
   </div>`;
 }
@@ -534,7 +534,7 @@ function onColDrop(e,col){
   }
 
   if(newCat)t.category=newCat;
-  // In der WochenÃ¼bersicht: Task in den Tag verschieben, in den er gezogen wurde
+  // In der Wochen\u00fcbersicht: Task in den Tag verschieben, in den er gezogen wurde
   if(currentDay===ALL_DAYS_VALUE&&newDay&&newDay!==ALL_DAYS_VALUE&&t.day!==ALL_DAYS_VALUE){
     t.day=newDay;
   }
@@ -597,7 +597,7 @@ function addTask(){
     owner:null,ownerColor:null,completedBy:null
   });
   $('new-title').value='';
-  sendState();render();showToast('Task hinzugefÃ¼gt!');
+  sendState();render();showToast('Task hinzugef\u00fcgt!');
 }
 function toggleTask(id){
   const t=state.tasks.find(x=>x.id===id);if(!t)return;
@@ -607,16 +607,16 @@ function toggleTask(id){
 }
 function restoreTask(id){
   const t=state.tasks.find(x=>x.id===id);if(!t)return;
-  t.done=false;t.completedBy=null;sendState();render();showToast('Task zurÃ¼ckgeholt');
+  t.done=false;t.completedBy=null;sendState();render();showToast('Task zur\u00fcckgeholt');
 }
 function deleteTask(id){
-  if(!confirm('Task wirklich lÃ¶schen?'))return;
+  if(!confirm('Task wirklich l\u00f6schen?'))return;
   state.tasks=state.tasks.filter(x=>x.id!==id);sendState();render();
 }
 function resetAllTasks(){
   if(!confirm('Alle Tasks als unerledigt markieren?'))return;
   state.tasks.forEach(t=>{t.done=false;t.completedBy=null;});
-  sendState();render();showToast('Alle Tasks zurÃ¼ckgesetzt!');
+  sendState();render();showToast('Alle Tasks zur\u00fcckgesetzt!');
 }
 function toggleDone(){
   doneOpen=!doneOpen;
@@ -669,7 +669,7 @@ function openAssignMenu(e,id){
   if(t.owner){
     const clear=document.createElement('div');
     clear.className='assign-item assign-clear';
-    clear.textContent='âœ• Zuweisung entfernen';
+    clear.textContent='\u2715 Zuweisung entfernen';
     clear.onclick=()=>assignTo(id,null,null);
     menu.appendChild(clear);
   }
@@ -732,7 +732,7 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-// Modals schlieÃŸen beim Klick auf den dunklen Hintergrund
+// Modals schlie\u00dfen beim Klick auf den dunklen Hintergrund
 document.querySelectorAll('.modal-overlay').forEach(o=>{
   o.addEventListener('click',e=>{
     if(e.target===o){o.classList.remove('open');editingTaskId=null;}
