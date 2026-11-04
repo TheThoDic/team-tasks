@@ -74,21 +74,18 @@ input[type=text]:focus{border-color:var(--acc)}
 .cat-badge{font-size:11px;background:var(--s2);color:var(--txt2);padding:2px 8px;border-radius:10px}
 .cat-column-body{padding:8px;display:flex;flex-direction:column;gap:6px;min-height:60px}
 .cat-column-empty{font-size:12px;color:var(--txt2);text-align:center;padding:14px 4px;opacity:.5;border:2px dashed var(--brd);border-radius:8px;margin:2px}
-.drop-placeholder{height:4px;background:var(--acc);border-radius:4px;margin:2px 0;opacity:0;transition:opacity .15s}
-.drop-placeholder.visible{opacity:1}
 
 /* TASK CARDS */
 .task-card{background:var(--w);border-radius:8px;border:1px solid var(--brd);padding:9px 10px;display:flex;align-items:flex-start;gap:8px;transition:border-color .15s,box-shadow .15s,opacity .15s;cursor:grab;user-select:none}
 .task-card:hover{border-color:#c4b5fd;box-shadow:0 2px 8px rgba(108,99,255,.1)}
-.task-card.dragging{opacity:.4;cursor:grabbing;box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.task-card.drag-ghost{opacity:1;box-shadow:0 8px 24px rgba(108,99,255,.25);transform:rotate(1deg)}
-.task-card.done{opacity:.5;cursor:grab}
+.task-card.dragging{opacity:.4;cursor:grabbing}
+.task-card.done{opacity:.5;cursor:default}
 .task-card.done .task-title{text-decoration:line-through;color:var(--txt2)}
 .task-card.alldays-card{background:#faf8ff;border-color:#e0d6ff}
 .task-color-bar{width:3px;border-radius:2px;align-self:stretch;flex-shrink:0;min-height:18px}
 .task-check{width:19px;height:19px;border-radius:5px;border:2px solid var(--brd);cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
 .task-check.checked{background:#22c55e;border-color:#22c55e}
-.task-check.checked::after{content:'✓';color:white;font-size:11px;font-weight:700}
+.task-check.checked::after{content:'âœ“';color:white;font-size:11px;font-weight:700}
 .task-body{flex:1;min-width:0}
 .task-title{font-size:13px;color:var(--txt);word-break:break-word;line-height:1.35}
 .task-meta{display:flex;gap:5px;margin-top:4px;flex-wrap:wrap;align-items:center}
@@ -99,10 +96,20 @@ input[type=text]:focus{border-color:var(--acc)}
 .task-actions{display:flex;flex-direction:column;gap:3px;flex-shrink:0}
 .task-btn{width:24px;height:24px;border-radius:6px;border:1px solid var(--brd);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:12px;transition:background .15s;color:var(--txt2)}
 .task-btn:hover{background:var(--s2)}
-.task-btn.take-btn{font-size:10px;font-weight:600;padding:0 5px;width:auto;height:24px}
 .task-btn.taken{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
 .task-btn.edit-btn:hover{background:#eff6ff;color:#1d4ed8;border-color:#93c5fd}
 .task-btn.del-btn:hover{background:#fef2f2;color:#b91c1c;border-color:#fca5a5}
+
+/* ZUWEISEN-MENUE */
+.assign-menu{position:fixed;z-index:250;background:#fff;border:1px solid var(--brd);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:170px;max-height:300px;overflow-y:auto;padding:4px}
+.assign-title{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--txt2);padding:6px 10px 4px}
+.assign-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:7px;font-size:13px;cursor:pointer}
+.assign-item:hover{background:var(--s2)}
+.assign-item.selected{background:#ede9fe;font-weight:600}
+.assign-dot{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+.assign-name{flex:1}
+.assign-clear{color:#b91c1c;border-top:1px solid var(--brd);margin-top:4px;border-radius:0 0 7px 7px}
+.assign-empty{font-size:12px;color:var(--txt2);padding:8px 10px}
 
 /* DONE SECTION */
 .done-section{margin-top:20px}
@@ -151,20 +158,20 @@ input[type=text]:focus{border-color:var(--acc)}
 
 <div id="login-screen">
   <div class="login-card">
-    <div class="logo">🗂</div>
+    <div class="logo">ðŸ—‚</div>
     <h1>Team Tasks</h1>
-    <p>Gib deinen Namen ein und wähle eine Farbe, um loszulegen.</p>
+    <p>Gib deinen Namen ein und wÃ¤hle eine Farbe, um loszulegen.</p>
     <input type="text" id="login-name" placeholder="Dein Name (z.B. Anna)" maxlength="20" onkeydown="if(event.key==='Enter')doLogin()" />
     <p style="font-size:12px;color:var(--txt2);margin:14px 0 4px;text-align:left">Deine Farbe:</p>
     <div class="color-picker-grid" id="color-grid"></div>
-    <button class="btn-primary" onclick="doLogin()">Anmelden & loslegen</button>
+    <button class="btn-primary" onclick="doLogin()">Anmelden &amp; loslegen</button>
   </div>
 </div>
 
 <div id="app">
   <div class="topbar">
     <div style="display:flex;align-items:center;gap:10px">
-      <span style="font-size:20px">🗂</span>
+      <span style="font-size:20px">ðŸ—‚</span>
       <div>
         <div style="font-size:15px;font-weight:600">Team Tasks</div>
         <div class="sync-status"><span class="sync-dot" id="sync-dot"></span><span id="sync-text">verbinde...</span></div>
@@ -180,7 +187,7 @@ input[type=text]:focus{border-color:var(--acc)}
   <div class="toolbar">
     <div id="day-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <div class="toolbar-right">
-      <button class="btn-sm btn-green" onclick="resetAllTasks()"><i class="ti ti-refresh"></i> Alle zurücksetzen</button>
+      <button class="btn-sm btn-green" onclick="resetAllTasks()"><i class="ti ti-refresh"></i> Alle zurÃ¼cksetzen</button>
       <button class="btn-sm" onclick="openCatModal()"><i class="ti ti-tag"></i> Kategorien</button>
     </div>
   </div>
@@ -201,7 +208,7 @@ input[type=text]:focus{border-color:var(--acc)}
           <select id="new-day"></select>
         </div>
         <div class="form-group" style="min-width:90px">
-          <label>Priorität</label>
+          <label>PrioritÃ¤t</label>
           <select id="new-prio">
             <option value="normal">Normal</option>
             <option value="high">Hoch</option>
@@ -210,7 +217,7 @@ input[type=text]:focus{border-color:var(--acc)}
         </div>
         <div class="form-group">
           <label>&nbsp;</label>
-          <button class="btn-add" onclick="addTask()"><i class="ti ti-plus"></i> Hinzufügen</button>
+          <button class="btn-add" onclick="addTask()"><i class="ti ti-plus"></i> HinzufÃ¼gen</button>
         </div>
       </div>
     </div>
@@ -242,7 +249,7 @@ input[type=text]:focus{border-color:var(--acc)}
       <select id="edit-day"></select>
     </div>
     <div class="modal-field">
-      <label>Priorität</label>
+      <label>PrioritÃ¤t</label>
       <select id="edit-prio">
         <option value="normal">Normal</option>
         <option value="high">Hoch</option>
@@ -265,7 +272,7 @@ input[type=text]:focus{border-color:var(--acc)}
       <input type="text" id="new-cat-name" placeholder="Neue Kategorie..." onkeydown="if(event.key==='Enter')addCat()" />
       <button class="btn-add" onclick="addCat()">+ Add</button>
     </div>
-    <button class="modal-close" onclick="closeCatModal()">Schließen</button>
+    <button class="modal-close" onclick="closeCatModal()">SchlieÃŸen</button>
   </div>
 </div>
 
@@ -274,16 +281,15 @@ input[type=text]:focus{border-color:var(--acc)}
 <script>
 const COLORS=['#e94560','#6c63ff','#f59e0b','#10b981','#3b82f6','#ec4899','#8b5cf6','#06b6d4','#f97316','#14b8a6','#84cc16','#a855f7','#f43f5e','#0ea5e9','#22c55e','#d946ef'];
 const ALL_DAYS_VALUE='__alldays__';
+const ONLINE_MS=30000;
 
 let state={tasks:[],categories:['Morgenroutine','Tagesroutine','Mittagsroutine','Sonderaufgaben'],days:['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],users:{}};
 let currentUser=null,currentDay=null,doneOpen=false,ws=null,wsReconnectTimer=null,heartbeatTimer=null;
 let editingTaskId=null;
-
-// Drag state
-let dragId=null,dragEl=null,ghostEl=null,dragOffX=0,dragOffY=0;
+let dragId=null,dragEl=null;
 
 function $(id){return document.getElementById(id)}
-function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 
 // ---- WEBSOCKET ----
 function connectWS(){
@@ -300,18 +306,20 @@ function connectWS(){
 function sendState(){
   if(ws&&ws.readyState===WebSocket.OPEN){ws.send(JSON.stringify({type:'update_state',data:state}));setSyncStatus('ok');}
 }
+function sendHeartbeat(){
+  if(currentUser&&ws&&ws.readyState===WebSocket.OPEN)
+    ws.send(JSON.stringify({type:'heartbeat',user:currentUser.name,color:currentUser.color}));
+}
 function startHeartbeat(){
   clearInterval(heartbeatTimer);
-  heartbeatTimer=setInterval(()=>{
-    if(currentUser&&ws&&ws.readyState===WebSocket.OPEN)
-      ws.send(JSON.stringify({type:'heartbeat',user:currentUser.name,color:currentUser.color}));
-  },10000);
+  sendHeartbeat();
+  heartbeatTimer=setInterval(sendHeartbeat,10000);
 }
 function setSyncStatus(s){
   const dot=$('sync-dot'),txt=$('sync-text');
   dot.className='sync-dot';
   if(s==='ok')txt.textContent='verbunden';
-  else{dot.classList.add('offline');txt.textContent='getrennt — verbinde...';}
+  else{dot.classList.add('offline');txt.textContent='getrennt â€” verbinde...';}
 }
 
 // ---- LOGIN ----
@@ -343,12 +351,10 @@ function doLogout(){
 function showApp(){
   $('login-screen').style.display='none';$('app').style.display='flex';
   renderUserBadge();setCurrentDay();renderDayTabs();renderDropdowns();render();
-  if(ws&&ws.readyState===WebSocket.OPEN)
-    ws.send(JSON.stringify({type:'heartbeat',user:currentUser.name,color:currentUser.color}));
   startHeartbeat();
 }
 function renderUserBadge(){
-  $('current-user-badge').innerHTML=`<div style="display:flex;align-items:center;gap:7px"><div class="user-dot" style="background:${currentUser.color}">${currentUser.name[0].toUpperCase()}</div><span style="color:rgba(255,255,255,.85);font-size:13px">${esc(currentUser.name)}</span></div>`;
+  $('current-user-badge').innerHTML=`<div style="display:flex;align-items:center;gap:7px"><div class="user-dot" style="background:${currentUser.color}">${esc(currentUser.name[0].toUpperCase())}</div><span style="color:rgba(255,255,255,.85);font-size:13px">${esc(currentUser.name)}</span></div>`;
 }
 function setCurrentDay(){
   const days=['Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag','Sonntag'];
@@ -359,7 +365,7 @@ function renderDayTabs(){
   const c=$('day-tabs');c.innerHTML='';
   const allBtn=document.createElement('button');
   allBtn.className='tab-btn all-days'+(currentDay===ALL_DAYS_VALUE?' active':'');
-  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage (Übersicht)';
+  allBtn.innerHTML='<i class="ti ti-calendar-event" style="font-size:12px;margin-right:3px"></i>Alle Tage (Ãœbersicht)';
   allBtn.onclick=()=>{currentDay=ALL_DAYS_VALUE;renderDayTabs();render()};
   c.appendChild(allBtn);
   state.days.forEach(d=>{
@@ -370,18 +376,34 @@ function renderDayTabs(){
     c.appendChild(b);
   });
 }
+
+// Dropdowns neu aufbauen, dabei die aktuelle Auswahl behalten
 function renderDropdowns(){
-  ['new-cat','edit-cat'].forEach(id=>{
-    const cs=$(id);
-    if(cs) cs.innerHTML=state.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const keep={};
+  ['new-cat','new-day','new-prio','edit-cat','edit-day','edit-prio'].forEach(id=>{
+    const el=$(id);
+    if(el)keep[id]=el.value;
   });
-  ['new-day','edit-day'].forEach(id=>{
-    const ds=$(id);
-    if(ds){
-      ds.innerHTML=`<option value="${ALL_DAYS_VALUE}">📌 Alle Tage</option>`
-        +state.days.map(d=>`<option value="${esc(d)}"${d===currentDay&&currentDay!==ALL_DAYS_VALUE?' selected':''}>${esc(d)}</option>`).join('');
-    }
+  const firstBuild=!$('new-day').options.length;
+
+  const catOpts=state.categories.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  const dayOpts=`<option value="${ALL_DAYS_VALUE}">ðŸ“Œ Alle Tage</option>`
+    +state.days.map(d=>`<option value="${esc(d)}">${esc(d)}</option>`).join('');
+
+  ['new-cat','edit-cat'].forEach(id=>{$(id).innerHTML=catOpts});
+  ['new-day','edit-day'].forEach(id=>{$(id).innerHTML=dayOpts});
+
+  // Auswahl wiederherstellen (nur wenn der Wert noch existiert)
+  Object.keys(keep).forEach(id=>{
+    const el=$(id);
+    const v=keep[id];
+    if(v&&[...el.options].some(o=>o.value===v))el.value=v;
   });
+  // Beim allerersten Aufbau: aktuellen Tag vorauswÃ¤hlen
+  if(firstBuild&&currentDay&&currentDay!==ALL_DAYS_VALUE){
+    const nd=$('new-day');
+    if([...nd.options].some(o=>o.value===currentDay))nd.value=currentDay;
+  }
 }
 
 // ---- RENDER ----
@@ -400,7 +422,7 @@ function renderDayColumns(tasks,dayKey){
         <span class="cat-column-title">${esc(cat)}</span>
         <span class="cat-badge">${catTasks.length}</span>
       </div>
-      <div class="cat-column-body" data-cat="${esc(cat)}" data-day="${esc(dayKey)}">
+      <div class="cat-column-body">
         ${catTasks.length?catTasks.map(t=>taskHTML(t)).join(''):'<div class="cat-column-empty">Keine Tasks</div>'}
       </div>
     </div>`;
@@ -418,8 +440,7 @@ function render(){
   let html='';
   if(currentDay===ALL_DAYS_VALUE){
     state.days.forEach(day=>{
-      const tasks=tasksForDay(day);
-      html+=`<div class="day-block"><div class="day-block-title"><i class="ti ti-calendar" style="font-size:12px"></i>${esc(day)}</div>${renderDayColumns(tasks,day)}</div>`;
+      html+=`<div class="day-block"><div class="day-block-title"><i class="ti ti-calendar" style="font-size:12px"></i>${esc(day)}</div>${renderDayColumns(tasksForDay(day),day)}</div>`;
     });
   } else {
     html=renderDayColumns(tasksForDay(currentDay),currentDay);
@@ -443,28 +464,28 @@ function render(){
   } else {
     $('done-list').innerHTML='<div class="empty-state" style="padding:1rem"><i class="ti ti-check"></i>Noch keine erledigten Tasks</div>';
   }
-  if(doneOpen){$('done-list').classList.add('open');$('done-toggle').classList.add('open');}
+  $('done-list').classList.toggle('open',doneOpen);
+  $('done-toggle').classList.toggle('open',doneOpen);
 }
 
 function taskHTML(t,isDone=false){
   const prioChip=t.priority==='high'?`<span class="task-meta-chip prio-high"><i class="ti ti-flame" style="font-size:9px"></i>Hoch</span>`:t.priority==='low'?`<span class="task-meta-chip prio-low"><i class="ti ti-leaf" style="font-size:9px"></i>Niedrig</span>`:'';
-  const ownerChip=t.owner?`<span class="task-meta-chip" style="background:#ede9fe;color:#5b21b6"><span style="width:9px;height:9px;border-radius:50%;background:${t.ownerColor||'#999'};display:inline-block"></span>${esc(t.owner)}</span>`:'';
+  const ownerChip=t.owner?`<span class="task-meta-chip" style="background:#ede9fe;color:#5b21b6"><span style="width:9px;height:9px;border-radius:50%;background:${esc(t.ownerColor||'#999')};display:inline-block"></span>${esc(t.owner)}</span>`:'';
   const doneChip=t.completedBy?`<span class="task-meta-chip" style="background:#f0fdf4;color:#15803d"><i class="ti ti-check" style="font-size:9px"></i>${esc(t.completedBy)}</span>`:'';
   const alldaysChip=t.day===ALL_DAYS_VALUE?`<span class="task-meta-chip chip-alldays"><i class="ti ti-pin" style="font-size:9px"></i>Alle Tage</span>`:'';
-  const isMyTask=t.owner===currentUser.name;
   const draggable=isDone?'':'draggable="true"';
   return `<div class="task-card${t.done?' done':''}${t.day===ALL_DAYS_VALUE?' alldays-card':''}" data-id="${t.id}" ${draggable}>
-    <div class="task-color-bar" style="background:${t.creatorColor||'#ccc'}"></div>
+    <div class="task-color-bar" style="background:${esc(t.creatorColor||'#ccc')}"></div>
     <div class="task-check${t.done?' checked':''}" onclick="toggleTask('${t.id}')"></div>
     <div class="task-body">
       <div class="task-title">${esc(t.title)}</div>
       <div class="task-meta">${prioChip}${ownerChip}${doneChip}${alldaysChip}</div>
     </div>
     <div class="task-actions">
-      ${!isDone?`<button class="task-btn take-btn${isMyTask?' taken':''}" onclick="assignTask('${t.id}')">${isMyTask?'✓':'Ich'}</button>`:''}
+      ${!isDone?`<button class="task-btn${t.owner?' taken':''}" onclick="openAssignMenu(event,'${t.id}')" title="Zuweisen"><i class="ti ti-user-plus"></i></button>`:''}
       <button class="task-btn edit-btn" onclick="openEditModal('${t.id}')" title="Bearbeiten"><i class="ti ti-pencil"></i></button>
-      ${isDone?`<button class="task-btn" onclick="restoreTask('${t.id}')" title="Zurückholen"><i class="ti ti-arrow-back-up"></i></button>`:''}
-      <button class="task-btn del-btn" onclick="deleteTask('${t.id}')" title="Löschen"><i class="ti ti-trash"></i></button>
+      ${isDone?`<button class="task-btn" onclick="restoreTask('${t.id}')" title="ZurÃ¼ckholen"><i class="ti ti-arrow-back-up"></i></button>`:''}
+      <button class="task-btn del-btn" onclick="deleteTask('${t.id}')" title="LÃ¶schen"><i class="ti ti-trash"></i></button>
     </div>
   </div>`;
 }
@@ -476,7 +497,6 @@ function initDragEvents(){
     el.addEventListener('dragend',onDragEnd);
   });
 }
-
 function onDragStart(e){
   dragId=e.currentTarget.dataset.id;
   dragEl=e.currentTarget;
@@ -484,7 +504,7 @@ function onDragStart(e){
   e.dataTransfer.effectAllowed='move';
   e.dataTransfer.setData('text/plain',dragId);
 }
-function onDragEnd(e){
+function onDragEnd(){
   if(dragEl)dragEl.classList.remove('dragging');
   document.querySelectorAll('.cat-column').forEach(c=>c.classList.remove('drag-over'));
   dragId=null;dragEl=null;
@@ -494,9 +514,7 @@ function onColDragOver(e,col){
   e.dataTransfer.dropEffect='move';
   col.classList.add('drag-over');
 }
-function onColDragLeave(col){
-  col.classList.remove('drag-over');
-}
+function onColDragLeave(col){col.classList.remove('drag-over')}
 function onColDrop(e,col){
   e.preventDefault();
   col.classList.remove('drag-over');
@@ -506,7 +524,7 @@ function onColDrop(e,col){
   if(!t)return;
   const newCat=col.dataset.cat;
   const newDay=col.dataset.day;
-  // Drop position: find nearest task card
+
   const body=col.querySelector('.cat-column-body');
   const cards=[...body.querySelectorAll('.task-card')].filter(c=>c.dataset.id!==id);
   let insertBefore=null;
@@ -514,38 +532,33 @@ function onColDrop(e,col){
     const rect=card.getBoundingClientRect();
     if(e.clientY<rect.top+rect.height/2){insertBefore=card.dataset.id;break;}
   }
-  // Update category/day
+
   if(newCat)t.category=newCat;
-  if(newDay&&newDay!=='undefined'){
-    // If dropped into a day column in "all-days" overview, update the task's day
-    if(currentDay===ALL_DAYS_VALUE&&newDay!==ALL_DAYS_VALUE){
-      // only update if task was not "all days" — preserve all-days tasks
-      if(t.day!==ALL_DAYS_VALUE)t.day=newDay;
-    } else if(currentDay!==ALL_DAYS_VALUE){
-      // single day view — keep task's day as-is (it's already filtered correctly)
-    }
+  // In der WochenÃ¼bersicht: Task in den Tag verschieben, in den er gezogen wurde
+  if(currentDay===ALL_DAYS_VALUE&&newDay&&newDay!==ALL_DAYS_VALUE&&t.day!==ALL_DAYS_VALUE){
+    t.day=newDay;
   }
-  // Reorder within task list
+
   const oldIdx=state.tasks.findIndex(x=>x.id===id);
   state.tasks.splice(oldIdx,1);
   if(insertBefore){
     const newIdx=state.tasks.findIndex(x=>x.id===insertBefore);
     state.tasks.splice(newIdx,0,t);
   } else {
-    // append at end of this column's tasks
     const colTaskIds=state.tasks.filter(x=>!x.done&&x.category===newCat).map(x=>x.id);
-    const lastColTaskIdx=colTaskIds.length?state.tasks.findIndex(x=>x.id===colTaskIds[colTaskIds.length-1]):-1;
-    if(lastColTaskIdx>=0)state.tasks.splice(lastColTaskIdx+1,0,t);
+    const lastIdx=colTaskIds.length?state.tasks.findIndex(x=>x.id===colTaskIds[colTaskIds.length-1]):-1;
+    if(lastIdx>=0)state.tasks.splice(lastIdx+1,0,t);
     else state.tasks.push(t);
   }
+  dragId=null;
   sendState();render();
 }
 
-// ---- EDIT MODAL ----
+// ---- BEARBEITEN ----
 function openEditModal(id){
-  editingTaskId=id;
   const t=state.tasks.find(x=>x.id===id);
   if(!t)return;
+  editingTaskId=id;
   renderDropdowns();
   $('edit-title').value=t.title;
   $('edit-cat').value=t.category;
@@ -560,7 +573,7 @@ function closeEditModal(){
 }
 function saveEdit(){
   const t=state.tasks.find(x=>x.id===editingTaskId);
-  if(!t)return;
+  if(!t){closeEditModal();return;}
   const title=$('edit-title').value.trim();
   if(!title){showToast('Titel darf nicht leer sein');return;}
   t.title=title;
@@ -572,7 +585,7 @@ function saveEdit(){
   showToast('Task gespeichert!');
 }
 
-// ---- ACTIONS ----
+// ---- AKTIONEN ----
 function addTask(){
   const title=$('new-title').value.trim();
   if(!title){showToast('Bitte Aufgabe eingeben');return;}
@@ -584,7 +597,7 @@ function addTask(){
     owner:null,ownerColor:null,completedBy:null
   });
   $('new-title').value='';
-  sendState();render();showToast('Task hinzugefügt!');
+  sendState();render();showToast('Task hinzugefÃ¼gt!');
 }
 function toggleTask(id){
   const t=state.tasks.find(x=>x.id===id);if(!t)return;
@@ -592,30 +605,100 @@ function toggleTask(id){
   if(!t.done){t.owner=null;t.ownerColor=null;}
   sendState();render();
 }
-function assignTask(id){
-  const t=state.tasks.find(x=>x.id===id);if(!t)return;
-  if(t.owner===currentUser.name){t.owner=null;t.ownerColor=null;showToast('Task freigegeben');}
-  else{t.owner=currentUser.name;t.ownerColor=currentUser.color;showToast('Task übernommen!');}
-  sendState();render();
-}
 function restoreTask(id){
   const t=state.tasks.find(x=>x.id===id);if(!t)return;
-  t.done=false;t.completedBy=null;sendState();render();showToast('Task zurückgeholt');
+  t.done=false;t.completedBy=null;sendState();render();showToast('Task zurÃ¼ckgeholt');
 }
 function deleteTask(id){
-  if(!confirm('Task wirklich löschen?'))return;
+  if(!confirm('Task wirklich lÃ¶schen?'))return;
   state.tasks=state.tasks.filter(x=>x.id!==id);sendState();render();
 }
 function resetAllTasks(){
   if(!confirm('Alle Tasks als unerledigt markieren?'))return;
   state.tasks.forEach(t=>{t.done=false;t.completedBy=null;});
-  sendState();render();showToast('Alle Tasks zurückgesetzt!');
+  sendState();render();showToast('Alle Tasks zurÃ¼ckgesetzt!');
 }
 function toggleDone(){
   doneOpen=!doneOpen;
   $('done-list').classList.toggle('open',doneOpen);
   $('done-toggle').classList.toggle('open',doneOpen);
 }
+
+// ---- ZUWEISEN (nur angemeldete Mitarbeiter) ----
+function openAssignMenu(e,id){
+  e.stopPropagation();
+  const btn=e.currentTarget;
+  closeAssignMenu();
+  const t=state.tasks.find(x=>x.id===id);
+  if(!t)return;
+  const now=Date.now();
+  const users=Object.entries(state.users||{})
+    .filter(([n,u])=>now-(u.lastSeen||0)<ONLINE_MS)
+    .sort((a,b)=>a[0].localeCompare(b[0]));
+
+  const menu=document.createElement('div');
+  menu.id='assign-menu';
+  menu.className='assign-menu';
+
+  const title=document.createElement('div');
+  title.className='assign-title';
+  title.textContent='Zuweisen an';
+  menu.appendChild(title);
+
+  if(!users.length){
+    const empty=document.createElement('div');
+    empty.className='assign-empty';
+    empty.textContent='Niemand angemeldet';
+    menu.appendChild(empty);
+  }
+  users.forEach(([name,u])=>{
+    const item=document.createElement('div');
+    item.className='assign-item'+(t.owner===name?' selected':'');
+    const dot=document.createElement('span');
+    dot.className='assign-dot';
+    dot.style.background=u.color;
+    const label=document.createElement('span');
+    label.className='assign-name';
+    label.textContent=name;
+    item.appendChild(dot);
+    item.appendChild(label);
+    item.onclick=()=>assignTo(id,name,u.color);
+    menu.appendChild(item);
+  });
+
+  if(t.owner){
+    const clear=document.createElement('div');
+    clear.className='assign-item assign-clear';
+    clear.textContent='âœ• Zuweisung entfernen';
+    clear.onclick=()=>assignTo(id,null,null);
+    menu.appendChild(clear);
+  }
+
+  document.body.appendChild(menu);
+  const r=btn.getBoundingClientRect();
+  const mw=menu.offsetWidth,mh=menu.offsetHeight;
+  let left=r.right-mw;if(left<8)left=8;
+  let top=r.bottom+4;if(top+mh>window.innerHeight-8)top=Math.max(8,r.top-mh-4);
+  menu.style.left=left+'px';
+  menu.style.top=top+'px';
+}
+function closeAssignMenu(){
+  const m=$('assign-menu');
+  if(m)m.remove();
+}
+function assignTo(id,name,color){
+  const t=state.tasks.find(x=>x.id===id);
+  if(!t)return;
+  t.owner=name;
+  t.ownerColor=color;
+  closeAssignMenu();
+  sendState();render();
+  showToast(name?`Zugewiesen an ${name}`:'Zuweisung entfernt');
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('#assign-menu'))closeAssignMenu();
+});
+window.addEventListener('scroll',closeAssignMenu,true);
 
 // ---- KATEGORIEN ----
 function openCatModal(){renderCatModal();$('cat-modal').classList.add('open')}
@@ -637,11 +720,11 @@ function deleteCat(i){
   sendState();renderCatModal();
 }
 
-// ---- ONLINE USERS ----
+// ---- ONLINE-ANZEIGE ----
 function renderOnlineUsers(){
   const now=Date.now();
-  const recent=Object.entries(state.users||{}).filter(([n,u])=>now-(u.lastSeen||0)<30000);
-  $('online-users').innerHTML=recent.map(([n,u])=>`<div class="user-dot" style="background:${u.color}" title="${esc(n)}">${n[0].toUpperCase()}</div>`).join('');
+  const recent=Object.entries(state.users||{}).filter(([n,u])=>now-(u.lastSeen||0)<ONLINE_MS);
+  $('online-users').innerHTML=recent.map(([n,u])=>`<div class="user-dot" style="background:${esc(u.color)}" title="${esc(n)}">${esc(n[0].toUpperCase())}</div>`).join('');
 }
 
 function showToast(msg){
@@ -649,12 +732,14 @@ function showToast(msg){
   setTimeout(()=>t.classList.remove('show'),2200);
 }
 
-// Close modals on overlay click
+// Modals schlieÃŸen beim Klick auf den dunklen Hintergrund
 document.querySelectorAll('.modal-overlay').forEach(o=>{
-  o.addEventListener('click',e=>{if(e.target===o){o.classList.remove('open');editingTaskId=null;}});
+  o.addEventListener('click',e=>{
+    if(e.target===o){o.classList.remove('open');editingTaskId=null;}
+  });
 });
 
-// ---- INIT ----
+// ---- START ----
 initColorGrid();
 connectWS();
 const saved=localStorage.getItem('tt_user');
