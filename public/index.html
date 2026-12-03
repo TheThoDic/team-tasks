@@ -147,6 +147,15 @@ input[type=text]:focus{border-color:var(--acc)}
 .modal-close{margin-top:14px;width:100%;padding:9px;border:1px solid var(--brd);border-radius:8px;background:transparent;cursor:pointer;font-size:13px;font-family:inherit}
 .modal-close:hover{background:var(--s2)}
 
+.xl-sec{border-top:1px solid var(--brd);padding-top:12px;margin-top:12px}
+.xl-sec:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.xl-days{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;margin:8px 0}
+.xl-chk{display:flex;align-items:center;gap:6px;font-size:13px;margin:4px 0;cursor:pointer}
+.xl-small{font-size:12px;color:var(--txt2);margin:6px 0;line-height:1.5}
+.xl-err{color:#c0392b}
+.xl-msg{font-size:13px;margin:8px 0}
+.xl-ul{font-size:13px;margin:6px 0 6px 18px;line-height:1.7}
+.xl-sec .btn-add{padding:8px 14px}
 /* TOAST */
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--c1);color:white;padding:10px 20px;border-radius:10px;font-size:13px;z-index:300;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
@@ -191,6 +200,7 @@ input[type=text]:focus{border-color:var(--acc)}
       <button class="btn-sm" onclick="exportData()" title="Alle Tasks als Datei sichern"><i class="ti ti-download"></i> Export</button>
       <button class="btn-sm" onclick="startImport()" title="Tasks aus Sicherungsdatei laden"><i class="ti ti-upload"></i> Import</button>
       <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="onImportFile(event)">
+      <button class="btn-sm" onclick="openExcelModal()" title="Excel: Druckvorlage, Bearbeiten, Import"><i class="ti ti-file-spreadsheet"></i> Excel</button>
       <button class="btn-sm" onclick="openCatModal()"><i class="ti ti-tag"></i> Kategorien</button>
     </div>
   </div>
@@ -276,6 +286,27 @@ input[type=text]:focus{border-color:var(--acc)}
       <button class="btn-add" onclick="addCat()">+ Add</button>
     </div>
     <button class="modal-close" onclick="closeCatModal()">Schlie&#xDF;en</button>
+  </div>
+</div>
+
+<div class="modal-overlay" id="excel-modal">
+  <div class="modal" style="max-width:480px;max-height:90vh;overflow-y:auto">
+    <h3><i class="ti ti-file-spreadsheet"></i> Excel</h3>
+    <div class="xl-sec">
+      <b>Export</b> &ndash; Druckvorlage zum Abhaken + Daten
+      <div class="xl-small">Welche Bl&#xE4;tter sollen in die Datei?</div>
+      <div class="xl-days" id="xl-days"></div>
+      <label class="xl-chk"><input type="checkbox" id="xl-done"> auch erledigte Tasks drucken (mit H&#xE4;kchen)</label>
+      <button class="btn-add" id="xl-export-btn" style="width:100%;margin-top:8px" onclick="exportExcel()">Excel-Datei herunterladen</button>
+    </div>
+    <div class="xl-sec">
+      <b>Import</b> &ndash; bearbeitete Excel-Datei einlesen
+      <div class="xl-small">Gelesen wird nur das Blatt &quot;Daten&quot;. Du siehst erst eine Vorschau, bevor etwas ge&#xE4;ndert wird.</div>
+      <button class="btn-add" style="width:100%" onclick="$('xl-file').click()">Excel-Datei w&#xE4;hlen ...</button>
+      <input type="file" id="xl-file" accept=".xlsx" style="display:none" onchange="onExcelFile(event)">
+      <div id="xl-plan"></div>
+    </div>
+    <button class="modal-close" onclick="closeExcelModal()">Schlie&#xDF;en</button>
   </div>
 </div>
 
@@ -773,6 +804,332 @@ function importData(data){
   state.categories=categories;
   sendState();render();
   showToast(tasks.length+' Tasks importiert');
+}
+
+// ---- EXCEL ----
+const XL_URL='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+let xlLoading=null,xlRows=null,xlWarn=[];
+function loadExcelJS(){
+  if(window.ExcelJS)return Promise.resolve();
+  if(xlLoading)return xlLoading;
+  xlLoading=new Promise((res,rej)=>{
+    const s=document.createElement('script');
+    s.src=XL_URL;s.onload=res;
+    s.onerror=()=>{xlLoading=null;rej(new Error('load'));};
+    document.head.appendChild(s);
+  });
+  return xlLoading;
+}
+function openExcelModal(){
+  const items=[['__overview__','\u00dcbersicht (alle Tage)']].concat(state.days.map(d=>[d,d]));
+  $('xl-days').innerHTML=items.map(([v,l])=>`<label class="xl-chk"><input type="checkbox" class="xl-day" value="${esc(v)}" checked> ${esc(l)}</label>`).join('');
+  $('xl-plan').innerHTML='';xlRows=null;
+  $('excel-modal').classList.add('open');
+}
+function closeExcelModal(){$('excel-modal').classList.remove('open');xlRows=null;}
+function xlDayLabel(d){return d===ALL_DAYS_VALUE?'Alle Tage':d}
+function xlSheetName(n){return String(n).replace(/[\\\/\?\*\[\]:]/g,'-').slice(0,31)}
+function xlCats(tasks){
+  const c=state.categories.slice();
+  tasks.forEach(t=>{if(!c.includes(t.category))c.push(t.category);});
+  return c;
+}
+const XL_PRIO={high:'Hoch',normal:'Normal',low:'Niedrig'};
+const XL_THIN={style:'thin',color:{argb:'FF444444'}};
+const XL_BORDER={top:XL_THIN,left:XL_THIN,bottom:XL_THIN,right:XL_THIN};
+const XL_BOX={style:'medium',color:{argb:'FF000000'}};
+
+function xlPrintSheet(wb,name,title,sections,opts){
+  const ws=wb.addWorksheet(xlSheetName(name),{
+    properties:{tabColor:{argb:'FF6C63FF'}},
+    pageSetup:{paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,
+      margins:{left:0.5,right:0.5,top:0.6,bottom:0.7,header:0.3,footer:0.3},printTitlesRow:'1:3'},
+    views:[{state:'frozen',ySplit:3}]
+  });
+  ws.headerFooter.oddFooter='&L&D&CSeite &P von &N&R&A';
+  ws.columns=[{width:7},{width:60},{width:16},{width:10}];
+  ws.mergeCells('A1:D1');
+  const c1=ws.getCell('A1');c1.value=title;c1.font={size:18,bold:true};c1.alignment={vertical:'middle'};
+  ws.getRow(1).height=30;
+  ws.mergeCells('A2:D2');
+  const d=new Date();
+  const stamp=String(d.getDate()).padStart(2,'0')+'.'+String(d.getMonth()+1).padStart(2,'0')+'.'+d.getFullYear();
+  const c2=ws.getCell('A2');c2.value='Stand: '+stamp+'          Name: ______________________          Datum: ______________';
+  c2.font={size:11,color:{argb:'FF555555'}};c2.alignment={vertical:'middle'};
+  ws.getRow(2).height=22;
+  const hr=ws.getRow(3);
+  hr.values=['\u2713','Aufgabe','Zust\u00e4ndig','Prio'];
+  hr.height=22;
+  hr.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'},size:11};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1A1A2E'}};c.alignment={horizontal:'center',vertical:'middle'};c.border=XL_BORDER;});
+  let r=4;
+  const band=(text,argb,fontArgb,size)=>{
+    ws.mergeCells('A'+r+':D'+r);
+    const c=ws.getCell('A'+r);c.value=text;
+    c.font={bold:true,size:size,color:{argb:fontArgb}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:argb}};
+    c.alignment={vertical:'middle',indent:1};
+    ws.getRow(r).height=size>12?24:20;
+    r++;
+  };
+  const taskRow=(t)=>{
+    const row=ws.getRow(r);
+    const title=t?t.title:'';
+    const lines=Math.max(1,Math.ceil(title.length/52));
+    row.height=Math.max(26,lines*17+8);
+    ws.getCell('A'+r).value=(t&&t.done)?'\u2714':'';
+    ws.getCell('B'+r).value=title;
+    ws.getCell('C'+r).value=t&&t.owner?t.owner:'';
+    ws.getCell('D'+r).value=t&&t.priority==='high'?'Hoch':(t&&t.priority==='low'?'Niedrig':'');
+    ['A','B','C','D'].forEach(col=>{
+      const c=ws.getCell(col+r);
+      c.border=XL_BORDER;
+      c.font={size:col==='A'?16:12,color:{argb:(t&&t.done)?'FF888888':'FF000000'},bold:(col==='D'&&t&&t.priority==='high')};
+      c.alignment={vertical:'middle',horizontal:(col==='A'||col==='D')?'center':'left',wrapText:true,indent:col==='B'?1:0};
+    });
+    ws.getCell('A'+r).border={top:XL_BOX,left:XL_BOX,bottom:XL_BOX,right:XL_BOX};
+    r++;
+  };
+  sections.forEach(sec=>{
+    if(sec.head)band(sec.head,'FF16213E','FFFFFFFF',14);
+    const cats=xlCats(sec.tasks);
+    let any=false;
+    cats.forEach(cat=>{
+      const list=sec.tasks.filter(t=>t.category===cat);
+      if(!list.length)return;
+      any=true;
+      band(cat,'FFE3E6F5','FF1A1A2E',12);
+      list.forEach(t=>taskRow(t));
+    });
+    if(!any){
+      ws.mergeCells('A'+r+':D'+r);
+      const c=ws.getCell('A'+r);c.value='Keine Aufgaben';c.font={italic:true,color:{argb:'FF888888'}};c.alignment={indent:1};r++;
+    }
+  });
+  if(opts&&opts.extraRows){
+    band('Zus\u00e4tzlich (handschriftlich)','FFE3E6F5','FF1A1A2E',12);
+    for(let i=0;i<opts.extraRows;i++)taskRow(null);
+  }
+  ws.pageSetup.printArea='A1:D'+(r-1);
+  return ws;
+}
+
+function xlDataSheet(wb){
+  const lists=wb.addWorksheet('Listen',{state:'hidden'});
+  const dayList=['Alle Tage'].concat(state.days);
+  const cats=xlCats(state.tasks);
+  const prios=['Normal','Hoch','Niedrig'],yn=['Nein','Ja'];
+  dayList.forEach((v,i)=>{lists.getCell(i+1,1).value=v;});
+  cats.forEach((v,i)=>{lists.getCell(i+1,2).value=v;});
+  prios.forEach((v,i)=>{lists.getCell(i+1,3).value=v;});
+  yn.forEach((v,i)=>{lists.getCell(i+1,4).value=v;});
+  const ws=wb.addWorksheet('Daten',{properties:{tabColor:{argb:'FF10B981'}},views:[{state:'frozen',ySplit:1}]});
+  ws.columns=[
+    {header:'ID',key:'id',width:14,hidden:true},
+    {header:'Tag',key:'day',width:14},
+    {header:'Kategorie',key:'cat',width:18},
+    {header:'Aufgabe',key:'title',width:60},
+    {header:'Priorit\u00e4t',key:'prio',width:11},
+    {header:'Erledigt',key:'done',width:10},
+    {header:'Zust\u00e4ndig',key:'owner',width:16}
+  ];
+  const dayIdx=(d)=>d===ALL_DAYS_VALUE?-1:state.days.indexOf(d);
+  const sorted=state.tasks.map((t,i)=>[t,i]).sort((a,b)=>{
+    const x=dayIdx(a[0].day)-dayIdx(b[0].day);if(x)return x;
+    const y=cats.indexOf(a[0].category)-cats.indexOf(b[0].category);if(y)return y;
+    return a[1]-b[1];
+  }).map(p=>p[0]);
+  sorted.forEach(t=>{
+    ws.addRow({id:t.id,day:xlDayLabel(t.day),cat:t.category,title:t.title,prio:XL_PRIO[t.priority]||'Normal',done:t.done?'Ja':'Nein',owner:t.owner||''});
+  });
+  const h=ws.getRow(1);h.height=22;
+  h.eachCell(c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF1A1A2E'}};c.alignment={vertical:'middle'};});
+  ws.autoFilter={from:'A1',to:'G1'};
+  const last=sorted.length+301;
+  const dv=(col,ref,msg)=>{
+    for(let i=2;i<=last;i++){
+      ws.getCell(col+i).dataValidation={type:'list',allowBlank:true,formulae:[ref],showErrorMessage:true,errorStyle:'stop',errorTitle:'Ung\u00fcltiger Wert',error:msg};
+    }
+  };
+  dv('B','Listen!$A$1:$A$'+dayList.length,'Bitte einen Tag aus der Liste w\u00e4hlen.');
+  dv('C','Listen!$B$1:$B$'+cats.length,'Bitte eine Kategorie aus der Liste w\u00e4hlen.');
+  dv('E','Listen!$C$1:$C$3','Bitte Normal, Hoch oder Niedrig w\u00e4hlen.');
+  dv('F','Listen!$D$1:$D$2','Bitte Ja oder Nein w\u00e4hlen.');
+  for(let i=2;i<=sorted.length+1;i++){ws.getCell('D'+i).alignment={wrapText:true,vertical:'top'};}
+  return ws;
+}
+
+function xlHelpSheet(wb){
+  const ws=wb.addWorksheet('Anleitung',{properties:{tabColor:{argb:'FFF59E0B'}}});
+  ws.columns=[{width:110}];
+  const lines=[
+    ['Anleitung',true],
+    ['Die Bl\u00e4tter mit Tagesnamen und die \u00dcbersicht sind zum AUSDRUCKEN gedacht (A4, Hochformat). Dort Kasten mit Stift abhaken.',false],
+    ['Zum Bearbeiten und Importieren ist nur das Blatt "Daten" wichtig. \u00c4nderungen an den Druckbl\u00e4ttern werden NICHT importiert.',false],
+    ['Neue Aufgabe: im Blatt "Daten" unten eine neue Zeile ausf\u00fcllen (Tag, Kategorie, Aufgabe). Spalte ID leer lassen.',false],
+    ['Aufgabe \u00e4ndern: Zeile direkt \u00e4ndern. Die Spalten Tag, Kategorie, Priorit\u00e4t und Erledigt haben Auswahllisten.',false],
+    ['Erledigt: "Ja" = Aufgabe gilt als erledigt, "Nein" = offen.',false],
+    ['Aufgabe l\u00f6schen: Beim Import kann man w\u00e4hlen, ob Aufgaben, die in der Datei fehlen, gel\u00f6scht werden.',false],
+    ['Spalte ID (ausgeblendet) nicht \u00e4ndern und nicht l\u00f6schen: Sie ordnet jede Zeile der richtigen Aufgabe zu.',false]
+  ];
+  lines.forEach((l,i)=>{const c=ws.getCell(i+1,1);c.value=l[0];c.font={bold:l[1],size:l[1]?16:12};c.alignment={wrapText:true,vertical:'top'};});
+  return ws;
+}
+
+async function exportExcel(){
+  const picked=[...document.querySelectorAll('.xl-day:checked')].map(x=>x.value);
+  if(!picked.length){showToast('Bitte mindestens ein Blatt w\u00e4hlen');return;}
+  const withDone=$('xl-done').checked;
+  const btn=$('xl-export-btn');btn.disabled=true;
+  try{
+    showToast('Excel wird erstellt ...');
+    await loadExcelJS();
+    const wb=new ExcelJS.Workbook();
+    wb.creator='Team Tasks';wb.created=new Date();
+    const keep=t=>withDone||!t.done;
+    if(picked.includes('__overview__')){
+      const secs=[{head:'Jeden Tag',tasks:state.tasks.filter(t=>t.day===ALL_DAYS_VALUE&&keep(t))}];
+      state.days.forEach(day=>secs.push({head:day,tasks:state.tasks.filter(t=>t.day===day&&keep(t))}));
+      xlPrintSheet(wb,'\u00dcbersicht','Wochen\u00fcbersicht',secs,{});
+    }
+    state.days.forEach(day=>{
+      if(!picked.includes(day))return;
+      xlPrintSheet(wb,day,day,[{head:null,tasks:state.tasks.filter(t=>(t.day===day||t.day===ALL_DAYS_VALUE)&&keep(t))}],{extraRows:3});
+    });
+    xlDataSheet(wb);
+    xlHelpSheet(wb);
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const d=new Date(),pad=n=>String(n).padStart(2,'0');
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='team-tasks-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.xlsx';
+    document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    showToast('Excel-Datei erstellt');
+  }catch(err){
+    showToast('Excel konnte nicht erstellt werden (Internetverbindung?)');
+  }
+  btn.disabled=false;
+}
+
+// ---- Excel-Import ----
+function xlNorm(s){return String(s==null?'':s).trim().toLowerCase().replace(/\u00e4/g,'ae').replace(/\u00f6/g,'oe').replace(/\u00fc/g,'ue').replace(/\u00df/g,'ss');}
+async function onExcelFile(e){
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  const box=$('xl-plan');
+  box.innerHTML='<div class="xl-msg">Datei wird gelesen ...</div>';
+  try{
+    await loadExcelJS();
+    const wb=new ExcelJS.Workbook();
+    await wb.xlsx.load(await file.arrayBuffer());
+    const ws=wb.getWorksheet('Daten');
+    if(!ws){box.innerHTML='<div class="xl-msg xl-err">Das Blatt "Daten" fehlt. Bitte eine Datei verwenden, die hier exportiert wurde.</div>';return;}
+    const cols={};
+    ws.getRow(1).eachCell((c,n)=>{cols[xlNorm(c.text)]=n;});
+    const need=['id','tag','kategorie','aufgabe'];
+    if(need.some(k=>!cols[k])){box.innerHTML='<div class="xl-msg xl-err">Die Spaltenk\u00f6pfe im Blatt "Daten" stimmen nicht (ID, Tag, Kategorie, Aufgabe ...).</div>';return;}
+    const cell=(row,k)=>cols[k]?String(row.getCell(cols[k]).text||'').trim():'';
+    const rows=[];xlWarn=[];
+    const catMap={};state.categories.forEach(c=>{catMap[xlNorm(c)]=c;});
+    const dayMap={'alle tage':ALL_DAYS_VALUE};state.days.forEach(d=>{dayMap[xlNorm(d)]=d;});
+    const prioMap={'normal':'normal','hoch':'high','high':'high','niedrig':'low','low':'low'};
+    ws.eachRow({includeEmpty:false},(row,n)=>{
+      if(n===1)return;
+      const id=cell(row,'id'),tag=cell(row,'tag'),kat=cell(row,'kategorie'),title=cell(row,'aufgabe');
+      const prio=cell(row,'prioritaet'),erl=cell(row,'erledigt'),own=cell(row,'zustaendig');
+      if(!id&&!tag&&!kat&&!title&&!prio&&!erl&&!own)return;
+      if(!title){xlWarn.push('Zeile '+n+': Aufgabe fehlt \u2013 \u00fcbersprungen');return;}
+      let day=tag?dayMap[xlNorm(tag)]:ALL_DAYS_VALUE;
+      if(!day){xlWarn.push('Zeile '+n+': Tag "'+tag+'" unbekannt \u2013 \u00fcbersprungen');return;}
+      const cat=catMap[xlNorm(kat)];
+      if(!cat){xlWarn.push('Zeile '+n+': Kategorie "'+kat+'" unbekannt \u2013 \u00fcbersprungen');return;}
+      const p=prio?prioMap[xlNorm(prio)]:'normal';
+      if(!p){xlWarn.push('Zeile '+n+': Priorit\u00e4t "'+prio+'" unbekannt \u2013 \u00fcbersprungen');return;}
+      const ev=xlNorm(erl);
+      let done;
+      if(['ja','j','x','1','true','erledigt'].includes(ev))done=true;
+      else if(['','nein','n','0','false','offen'].includes(ev))done=false;
+      else{xlWarn.push('Zeile '+n+': Erledigt "'+erl+'" unbekannt \u2013 \u00fcbersprungen');return;}
+      rows.push({id:/^[A-Za-z0-9_-]{1,40}$/.test(id)?id:'',day,category:cat,title:title.slice(0,300),priority:p,done,owner:own.slice(0,60)||null});
+    });
+    xlRows=rows;
+    renderExcelPlan();
+  }catch(err){
+    box.innerHTML='<div class="xl-msg xl-err">Die Datei konnte nicht gelesen werden. Ist es eine .xlsx-Datei?</div>';
+  }
+}
+function xlOwnerColor(name,fallback){
+  if(!name)return null;
+  const u=state.users&&state.users[name];
+  if(u&&u.color)return u.color;
+  const t=state.tasks.find(x=>x.owner===name&&x.ownerColor);
+  if(t)return t.ownerColor;
+  return fallback||null;
+}
+function buildExcelPlan(){
+  const byId={};state.tasks.forEach(t=>{byId[t.id]=t;});
+  const seen=new Set();
+  const plan={add:[],change:[],same:0,missing:[]};
+  (xlRows||[]).forEach(r=>{
+    const t=(r.id&&byId[r.id]&&!seen.has(r.id))?byId[r.id]:null;
+    if(!t){plan.add.push(r);return;}
+    seen.add(t.id);
+    const diffs=[];
+    if(t.title!==r.title)diffs.push('Aufgabe');
+    if(t.category!==r.category)diffs.push('Kategorie');
+    if(t.day!==r.day)diffs.push('Tag');
+    if((t.priority||'normal')!==r.priority)diffs.push('Priorit\u00e4t');
+    if(!!t.done!==r.done)diffs.push('Erledigt');
+    if((t.owner||null)!==r.owner)diffs.push('Zust\u00e4ndig');
+    if(diffs.length)plan.change.push({t,r,diffs});else plan.same++;
+  });
+  plan.missing=state.tasks.filter(t=>!seen.has(t.id));
+  return plan;
+}
+function renderExcelPlan(){
+  const box=$('xl-plan');
+  if(!xlRows){box.innerHTML='';return;}
+  const keepDel=$('xl-del')?$('xl-del').checked:false;
+  const p=buildExcelPlan();
+  let h='<div class="xl-msg"><b>Vorschau</b> (noch nichts ge\u00e4ndert)</div><ul class="xl-ul">'
+    +'<li><b>'+p.add.length+'</b> neue Aufgaben</li>'
+    +'<li><b>'+p.change.length+'</b> ge\u00e4nderte Aufgaben</li>'
+    +'<li><b>'+p.same+'</b> unver\u00e4ndert</li>'
+    +'<li><b>'+p.missing.length+'</b> Aufgaben in der App, aber nicht in der Datei</li></ul>';
+  if(p.add.length)h+='<div class="xl-small">Neu: '+p.add.slice(0,6).map(r=>esc(r.title)).join(' &middot; ')+(p.add.length>6?' ...':'')+'</div>';
+  if(p.change.length)h+='<div class="xl-small">Ge\u00e4ndert: '+p.change.slice(0,6).map(c=>esc(c.r.title)+' ('+c.diffs.join(', ')+')').join(' &middot; ')+(p.change.length>6?' ...':'')+'</div>';
+  if(p.missing.length)h+='<label class="xl-chk"><input type="checkbox" id="xl-del" onchange="renderExcelPlan()"'+(keepDel?' checked':'')+'> Diese '+p.missing.length+' Aufgaben aus der App <b>l\u00f6schen</b> (sonst bleiben sie unver\u00e4ndert)</label>';
+  if(xlWarn.length)h+='<div class="xl-small xl-err">'+xlWarn.length+' Zeile(n) \u00fcbersprungen:<br>'+xlWarn.slice(0,8).map(esc).join('<br>')+(xlWarn.length>8?'<br>...':'')+'</div>';
+  const nothing=!p.add.length&&!p.change.length&&!(keepDel&&p.missing.length);
+  h+='<button class="btn-add" style="margin-top:10px;width:100%" '+(nothing?'disabled ':'')+'onclick="applyExcelImport()">'+(nothing?'Nichts zu importieren':'Import durchf\u00fchren')+'</button>';
+  box.innerHTML=h;
+}
+function applyExcelImport(){
+  if(!xlRows)return;
+  const del=$('xl-del')&&$('xl-del').checked;
+  const p=buildExcelPlan();
+  if(del&&p.missing.length&&!confirm(p.missing.length+' Aufgaben werden gel\u00f6scht. Fortfahren?'))return;
+  p.change.forEach(c=>{
+    const t=c.t,r=c.r;
+    t.title=r.title;t.category=r.category;t.day=r.day;t.priority=r.priority;
+    if(!!t.done!==r.done){t.done=r.done;t.completedBy=r.done?(currentUser?currentUser.name:null):null;}
+    if((t.owner||null)!==r.owner){t.owner=r.owner;t.ownerColor=xlOwnerColor(r.owner,null);}
+  });
+  const fresh=p.add.map(r=>({
+    id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    title:r.title,category:r.category,day:r.day,priority:r.priority,done:r.done,
+    createdAt:Date.now(),
+    addedBy:currentUser?currentUser.name:null,creatorColor:currentUser?currentUser.color:null,
+    owner:r.owner,ownerColor:xlOwnerColor(r.owner,null),
+    completedBy:r.done&&currentUser?currentUser.name:null
+  }));
+  state.tasks=fresh.concat(state.tasks);
+  if(del){const gone=new Set(p.missing.map(t=>t.id));state.tasks=state.tasks.filter(t=>!gone.has(t.id));}
+  sendState();render();
+  closeExcelModal();
+  showToast('Import: '+p.add.length+' neu, '+p.change.length+' ge\u00e4ndert'+(del?', '+p.missing.length+' gel\u00f6scht':''));
 }
 
 // ---- KATEGORIEN ----
