@@ -188,6 +188,9 @@ input[type=text]:focus{border-color:var(--acc)}
     <div id="day-tabs" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <div class="toolbar-right">
       <button class="btn-sm btn-green" onclick="resetAllTasks()"><i class="ti ti-refresh"></i> Alle zur&#xFC;cksetzen</button>
+      <button class="btn-sm" onclick="exportData()" title="Alle Tasks als Datei sichern"><i class="ti ti-download"></i> Export</button>
+      <button class="btn-sm" onclick="startImport()" title="Tasks aus Sicherungsdatei laden"><i class="ti ti-upload"></i> Import</button>
+      <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="onImportFile(event)">
       <button class="btn-sm" onclick="openCatModal()"><i class="ti ti-tag"></i> Kategorien</button>
     </div>
   </div>
@@ -699,6 +702,78 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('#assign-menu'))closeAssignMenu();
 });
 window.addEventListener('scroll',closeAssignMenu,true);
+
+// ---- EXPORT / IMPORT ----
+function exportData(){
+  const data={format:'team-tasks-backup',version:1,exportedAt:new Date().toISOString(),categories:state.categories,tasks:state.tasks};
+  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json;charset=utf-8'});
+  const d=new Date();
+  const pad=n=>String(n).padStart(2,'0');
+  const name='team-tasks-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'.json';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=name;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);
+  showToast(state.tasks.length+' Tasks exportiert');
+}
+function startImport(){$('import-file').click()}
+function onImportFile(e){
+  const file=e.target.files&&e.target.files[0];
+  e.target.value='';
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onerror=()=>showToast('Datei konnte nicht gelesen werden');
+  reader.onload=()=>{
+    let data;
+    try{data=JSON.parse(reader.result);}catch(err){showToast('Keine g\u00fcltige Sicherungsdatei');return;}
+    importData(data);
+  };
+  reader.readAsText(file);
+}
+function importData(data){
+  if(!data||!Array.isArray(data.tasks)){showToast('Keine g\u00fcltige Sicherungsdatei');return;}
+  const rawCats=Array.isArray(data.categories)?data.categories.filter(c=>typeof c==='string'&&c.trim()).map(c=>c.trim()):[];
+  const categories=rawCats.length?[...new Set(rawCats)]:state.categories.slice();
+  const validDays=new Set(state.days.concat([ALL_DAYS_VALUE]));
+  const idOk=/^[A-Za-z0-9_-]{1,40}$/;
+  const colorOk=/^#[0-9a-fA-F]{3,8}$/;
+  const used=new Set();
+  const tasks=[];
+  data.tasks.forEach(t=>{
+    if(!t||typeof t.title!=='string'||!t.title.trim())return;
+    let id=(typeof t.id==='string'&&idOk.test(t.id)&&!used.has(t.id))?t.id:(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
+    while(used.has(id))id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+    used.add(id);
+    const category=(typeof t.category==='string'&&t.category.trim())?t.category.trim():categories[0];
+    if(!categories.includes(category))categories.push(category);
+    tasks.push({
+      id:id,
+      title:t.title.trim(),
+      category:category,
+      day:validDays.has(t.day)?t.day:ALL_DAYS_VALUE,
+      priority:['normal','high','low'].includes(t.priority)?t.priority:'normal',
+      done:!!t.done,
+      createdAt:(typeof t.createdAt==='number')?t.createdAt:Date.now(),
+      addedBy:typeof t.addedBy==='string'?t.addedBy:null,
+      creatorColor:(typeof t.creatorColor==='string'&&colorOk.test(t.creatorColor))?t.creatorColor:null,
+      owner:typeof t.owner==='string'?t.owner:null,
+      ownerColor:(typeof t.ownerColor==='string'&&colorOk.test(t.ownerColor))?t.ownerColor:null,
+      completedBy:typeof t.completedBy==='string'?t.completedBy:null
+    });
+  });
+  const skipped=data.tasks.length-tasks.length;
+  if(!tasks.length&&!confirm('Die Datei enth\u00e4lt keine Tasks. Wirklich ALLE aktuellen Tasks l\u00f6schen?'))return;
+  const msg='Der Import ersetzt alle aktuellen Tasks ('+state.tasks.length+') durch '+tasks.length+' Tasks aus der Datei.'
+    +(skipped?'\n('+skipped+' ung\u00fcltige Eintr\u00e4ge werden \u00fcbersprungen.)':'')
+    +'\n\nTipp: Exportiere vorher den aktuellen Stand als Sicherung.\n\nJetzt importieren?';
+  if(!confirm(msg))return;
+  state.tasks=tasks;
+  state.categories=categories;
+  sendState();render();
+  showToast(tasks.length+' Tasks importiert');
+}
 
 // ---- KATEGORIEN ----
 function openCatModal(){renderCatModal();$('cat-modal').classList.add('open')}
